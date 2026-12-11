@@ -19,6 +19,7 @@ mod y2018;
 mod y2019;
 mod y2021;
 mod y2025;
+mod y2026;
 
 struct Solver {
     year: u32,
@@ -115,6 +116,7 @@ fn all_solvers() -> Vec<Solver> {
         solvers!(y2025
             day1, day2, day3, day4, day5, day6, day7, day8, day9
         ),
+        solvers!(y2026 day1),
     ]
     .into_iter()
     .flatten()
