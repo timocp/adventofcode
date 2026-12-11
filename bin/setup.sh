@@ -33,15 +33,15 @@ fi
 echo "Creating $day_rs..."
 mkdir -p "$year_dir"
 cat > "$day_rs" <<EOF
-pub fn parse_input(input: &str) -> Vec<u32> {
+pub fn parse_input(input: &str) -> Vec<i32> {
     input.lines().map(|line| line.parse().unwrap()).collect()
 }
 
-pub fn part1(input: &[i32]) -> &str {
+pub fn part1(_input: &[i32]) -> &str {
     "unimplemented"
 }
 
-pub fn part2(input: &[i32]) -> &str {
+pub fn part2(_input: &[i32]) -> &str {
     "unimplemented"
 }
 
