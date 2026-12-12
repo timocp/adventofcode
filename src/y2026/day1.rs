@@ -1,27 +1,23 @@
 use std::collections::HashMap;
 
-pub fn parse_input(input: &str) -> Vec<i32> {
-    input.lines().map(|line| line.parse().unwrap()).collect()
-}
-
-pub fn part1(input: &[i32]) -> i32 {
+// Parse to: Vec of (id, count) pairs, sorted by count
+pub fn parse_input(input: &str) -> Vec<(i32, usize)> {
     let mut count = HashMap::new();
-    for i in input {
+    for i in input.lines().map(|line| line.parse().unwrap()) {
         *count.entry(i).or_insert(0) += 1;
     }
-    let mut counts: Vec<_> = count.into_iter().collect();
-    counts.sort_by_key(|a| std::cmp::Reverse(a.1));
-    counts.iter().take(3).map(|&(i, _)| i).product()
-}
 
-pub fn part2(input: &[i32]) -> i32 {
-    let mut count = HashMap::new();
-    for i in input {
-        *count.entry(i).or_insert(0) += 1;
-    }
     let mut counts: Vec<_> = count.into_iter().collect();
     counts.sort_by_key(|a| a.1);
-    counts.iter().take(3).map(|&(i, _)| i).product()
+    counts
+}
+
+pub fn part1(input: &[(i32, usize)]) -> i32 {
+    input.iter().rev().take(3).map(|&(i, _)| i).product()
+}
+
+pub fn part2(input: &[(i32, usize)]) -> i32 {
+    input.iter().take(3).map(|&(i, _)| i).product()
 }
 
 #[test]
