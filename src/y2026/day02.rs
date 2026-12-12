@@ -9,15 +9,32 @@ pub fn parse_input(input: &str) -> Vec<u32> {
 }
 
 pub fn part1(input: &[u32]) -> u32 {
-    let mut d2 = distance(0, *input.first().unwrap());
+    let mut d = distance(0, *input.first().unwrap());
     for (a, b) in input.iter().zip(input.iter().skip(1)) {
-        d2 += distance(*a, *b);
+        d += distance(*a, *b);
     }
-    d2
+    d
 }
 
-pub fn part2(_input: &[u32]) -> &str {
-    "unimplemented"
+pub fn part2(input: &[u32]) -> u32 {
+    // tally of each waypoint
+    let mut waypoints = [0u32; 6];
+    for &w in input {
+        waypoints[w as usize] += 1;
+    }
+
+    let mut pos = 0;
+    let mut d = 0;
+
+    for w in [0, 5, 4, 3, 2, 1] {
+        let count = waypoints[w as usize];
+        if count > 0 {
+            d += distance(pos, w) + 6 * (count - 1);
+            pos = w;
+        }
+    }
+
+    d
 }
 
 fn waypoint(c: char) -> u32 {
@@ -43,4 +60,9 @@ fn test() {
     assert_eq!(11, part1(&parse_input("roygbv")));
     assert_eq!(30, part1(&parse_input("vbgyor")));
     assert_eq!(35, part1(&parse_input("vvvvvv")));
+
+    assert_eq!(32, part2(&parse_input("rybryb")));
+    assert_eq!(33, part2(&parse_input("vrvbvg")));
+    assert_eq!(55, part2(&parse_input("groovyyoyo")));
+    assert_eq!(103, part2(&parse_input("roygbvroygbvroygbv")));
 }
