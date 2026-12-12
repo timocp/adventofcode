@@ -14,9 +14,9 @@ impl Screen {
     }
 
     fn light_rect(&mut self, width: usize, height: usize) {
-        for row in 0..height {
-            for col in 0..width {
-                self.pixels[row][col] = true;
+        for row in self.pixels.iter_mut().take(height) {
+            for col in row.iter_mut().take(width) {
+                *col = true;
             }
         }
     }

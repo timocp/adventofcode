@@ -69,7 +69,7 @@ pub fn parse_input(input: &str) -> Maze {
 
     // Each label should have exactly 2 (entrace,local_exits) pairs.
     // Insert them into the maze, swapping local exits so that they become warp exits.
-    for (_label, v) in warp_markers.iter() {
+    for v in warp_markers.values() {
         let p = v[0].0;
         if p.x == outer_left_x
             || p.x == outer_right_x

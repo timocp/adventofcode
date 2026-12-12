@@ -10,7 +10,7 @@ pub fn part1(input: &[i32]) -> i32 {
         *count.entry(i).or_insert(0) += 1;
     }
     let mut counts: Vec<_> = count.into_iter().collect();
-    counts.sort_by(|a, b| b.1.cmp(&a.1));
+    counts.sort_by_key(|a| std::cmp::Reverse(a.1));
     counts.iter().take(3).map(|&(i, _)| i).product()
 }
 

@@ -21,7 +21,7 @@ fn area(a: &Pos, b: &Pos) -> u64 {
 }
 
 pub fn part2(input: &[Pos]) -> u64 {
-    let coords = compact_axes(&input);
+    let coords = compact_axes(input);
 
     let boundary = Boundary::new(&coords.iter().map(|c| c.compacted).collect::<Vec<_>>());
 
@@ -63,18 +63,16 @@ fn compact_axes(original: &[Pos]) -> Vec<CompactedPos> {
     let compact_x = compact_indices(&original.iter().map(|p| p.x).collect::<Vec<i32>>());
     let compact_y = compact_indices(&original.iter().map(|p| p.y).collect::<Vec<i32>>());
 
-    let compacted = original
+    original
         .iter()
         .map(|p| CompactedPos {
-            original: p.clone(),
+            original: *p,
             compacted: Pos {
                 x: *compact_x.get(&p.x).unwrap(),
                 y: *compact_y.get(&p.y).unwrap(),
             },
         })
-        .collect();
-
-    compacted
+        .collect()
 }
 
 // returns map of original index -> compacted index

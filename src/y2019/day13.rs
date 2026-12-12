@@ -47,7 +47,7 @@ impl Game {
     }
 
     fn step(&mut self, input: &[i64]) {
-        for slice in self.vm.run(input).chunks_exact(3) {
+        for slice in self.vm.run(input).as_chunks::<3>().0 {
             if slice[0] == -1 {
                 self.score = slice[2];
             } else {
