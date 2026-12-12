@@ -14,8 +14,14 @@ pub fn part1(input: &[i32]) -> i32 {
     counts.iter().take(3).map(|&(i, _)| i).product()
 }
 
-pub fn part2(_input: &[i32]) -> &str {
-    "unimplemented"
+pub fn part2(input: &[i32]) -> i32 {
+    let mut count = HashMap::new();
+    for i in input {
+        *count.entry(i).or_insert(0) += 1;
+    }
+    let mut counts: Vec<_> = count.into_iter().collect();
+    counts.sort_by_key(|a| a.1);
+    counts.iter().take(3).map(|&(i, _)| i).product()
 }
 
 #[test]
@@ -45,4 +51,5 @@ fn test() {
 ";
     let input = parse_input(test_input);
     assert_eq!(186276, part1(&input));
+    assert_eq!(193050, part2(&input));
 }
