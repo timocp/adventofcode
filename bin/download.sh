@@ -42,7 +42,7 @@ for year in $(seq 2015 "$this_year"); do
     fi
     for day in $(seq $lastday); do
         if [ "$(printf "%4d%02d%02d" "$year" 12 "$day")" -le "$today" ]; then
-            fn="input/$year/day$day.txt"
+            fn="input/$year/day$(printf "%02d" "$day").txt"
             if [ ! -e "$fn" ]; then
                 mkdir -p "input/$year"
                 url="https://adventofcode.com/$year/day/$day/input"

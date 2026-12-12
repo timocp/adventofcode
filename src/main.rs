@@ -95,28 +95,28 @@ macro_rules! solvers {
 fn all_solvers() -> Vec<Solver> {
     vec![
         solvers!(y2015
-            day1, day2, day3, day4, day5, day6, day7, day8, day9, day10, day11, day12, day13,
+            day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13,
             day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
         ),
         solvers!(y2016
-            day1, day2, day3, day4, day5, day6, day7, day8
+            day01, day02, day03, day04, day05, day06, day07, day08
         ),
         solvers!(y2018
-            day1, day2, day3, day4, day5, day6, day7, day8, day9, day10, day11, day12, day13,
+            day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13,
             day14, day15, day16
         ),
         solvers!(y2019
-            day1, day2, day3, day4, day5, day6, day7, day8, day9, day10, day11, day12, day13,
+            day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13,
             day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
         ),
         solvers!(y2021
-            day1, day2, day3, day4, day5, day6, day7, day8, day9, day10, day11, day12, day13,
+            day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13,
             day14, day15, day16, day17, day18, day19, day20, day21, day22, day23, day24, day25
         ),
         solvers!(y2025
-            day1, day2, day3, day4, day5, day6, day7, day8, day9
+            day01, day02, day03, day04, day05, day06, day07, day08, day09
         ),
-        solvers!(y2026 day1),
+        solvers!(y2026 day01),
     ]
     .into_iter()
     .flatten()
@@ -128,11 +128,11 @@ fn run(solvers: &[Solver], year: u32, day: u32, args: &Args) {
         let filename = args
             .input
             .clone()
-            .unwrap_or_else(|| format!("input/{year}/day{day}.txt"));
+            .unwrap_or_else(|| format!("input/{year}/day{:02}.txt", day));
         if let Ok(input) = read_file(&filename) {
             if args.visualise {
                 match (year, day) {
-                    (2025, 9) => y2025::day9::visualise(&y2025::day9::parse_input(&input)),
+                    (2025, 9) => y2025::day09::visualise(&y2025::day09::parse_input(&input)),
                     _ => eprintln!("No visualiser for {year} day {day}"),
                 }
             } else {

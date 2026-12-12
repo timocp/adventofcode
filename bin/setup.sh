@@ -12,8 +12,10 @@ if [ "$year" = "" ]; then
 fi
 
 if [ "$day" = "" ]; then
-    day=$(TZ=US/Eastern date '+%d' | sed 's/^0//')
+    day=$(TZ=US/Eastern date '+%d')
 fi
+
+day=$(printf "%02d" "$day")
 
 year_rs="src/y$year.rs"
 year_dir="src/y$year"
