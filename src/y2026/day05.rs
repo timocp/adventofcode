@@ -20,8 +20,8 @@ pub fn part1(input: &[Button]) -> u32 {
     seen.iter().sum()
 }
 
-pub fn part2(_input: &[Button]) -> &str {
-    "unimplemented"
+pub fn part2(input: &[Button]) -> u32 {
+    search_microwave_states(&input)
 }
 
 #[derive(Debug)]
@@ -56,6 +56,24 @@ impl From<&str> for Button {
     }
 }
 
+fn search_microwave_states(buttons: &[Button]) -> u32 {
+    let mut seen: HashSet<u32> = HashSet::new();
+    dfs(&Microwave::new(), buttons, &mut seen);
+    seen.iter().sum()
+}
+
+// iterate over all buttons, recursing unless the state has been seen (insert returns false) or the
+// button doesn't do anything (press_button returns None)
+fn dfs(microwave: &Microwave, buttons: &[Button], seen: &mut HashSet<u32>) {
+    for b in buttons {
+        if let Some(new_microwave) = microwave.press_button2(b) {
+            if seen.insert(new_microwave.display) {
+                dfs(&new_microwave, buttons, seen);
+            }
+        }
+    }
+}
+
 struct Microwave {
     display: u32,
 }
@@ -74,18 +92,31 @@ impl Microwave {
     }
 
     fn press_button(&mut self, button: &Button) {
+        self.display = self.compute(button)
+    }
+
+    // returns the new microwave state
+    // if the button does nothing, return None
+    fn press_button2(&self, button: &Button) -> Option<Microwave> {
+        let display = self.compute(button);
+        if display > 9999 {
+            None
+        } else {
+            Some(Microwave { display })
+        }
+    }
+
+    fn compute(&self, button: &Button) -> u32 {
         match button {
-            Button::Append(a) => self.display = self.display * 10 + a,
-            Button::Multiply(a) => self.display *= a,
-            Button::Divide(a) => self.display /= a,
-            Button::Replace(a, b) => {
-                self.display = format!("{}", self.display)
-                    .replace(&a.to_string(), &b.to_string())
-                    .parse()
-                    .unwrap()
-            }
-            Button::Octal => self.display = format!("{:o}", self.display).parse().unwrap(),
-            Button::Backspace => self.display /= 10,
+            Button::Append(a) => self.display * 10 + a,
+            Button::Multiply(a) => self.display * a,
+            Button::Divide(a) => self.display / a,
+            Button::Replace(a, b) => format!("{}", self.display)
+                .replace(&a.to_string(), &b.to_string())
+                .parse()
+                .unwrap(),
+            Button::Octal => format!("{:o}", self.display).parse().unwrap(),
+            Button::Backspace => self.display / 10,
         }
     }
 }
@@ -94,4 +125,5 @@ impl Microwave {
 fn test() {
     let test_input = "[9] [*9] [/2] [1->9] [oct] [bksp]\n";
     assert_eq!(4268, part1(&parse_input(test_input)));
+    assert_eq!(35332647, part2(&parse_input(test_input)));
 }
