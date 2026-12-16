@@ -5,23 +5,11 @@ pub fn parse_input(input: &str) -> Vec<Button> {
 }
 
 pub fn part1(input: &[Button]) -> u32 {
-    // brute force all reachable numbers with up to 3 button presses
-    let mut seen: HashSet<u32> = HashSet::new();
-    let mut mw = Microwave::new();
-    for b1 in input {
-        seen.insert(mw.press(&[&b1]));
-        for b2 in input {
-            seen.insert(mw.press(&[&b1, &b2]));
-            for b3 in input {
-                seen.insert(mw.press(&[&b1, &b2, &b3]));
-            }
-        }
-    }
-    seen.iter().sum()
+    search_microwave_states(input, Some(3))
 }
 
 pub fn part2(input: &[Button]) -> u32 {
-    search_microwave_states(&input)
+    search_microwave_states(input, None)
 }
 
 #[derive(Debug)]
@@ -41,11 +29,11 @@ impl From<&str> for Button {
             Button::Octal
         } else if button == "bksp" {
             Button::Backspace
-        } else if button.starts_with('*') {
-            Button::Multiply(button[1..].parse().unwrap())
-        } else if button.starts_with('/') {
-            Button::Divide(button[1..].parse().unwrap())
-        } else if let Some(arrow) = button.find(|c| c == '-') {
+        } else if let Some(num) = button.strip_prefix('*') {
+            Button::Multiply(num.parse().unwrap())
+        } else if let Some(num) = button.strip_prefix('/') {
+            Button::Divide(num.parse().unwrap())
+        } else if let Some(arrow) = button.find('-') {
             Button::Replace(
                 button[0..arrow].parse().unwrap(),
                 button[(arrow + 2)..].parse().unwrap(),
@@ -56,20 +44,29 @@ impl From<&str> for Button {
     }
 }
 
-fn search_microwave_states(buttons: &[Button]) -> u32 {
+fn search_microwave_states(buttons: &[Button], max_depth: Option<usize>) -> u32 {
     let mut seen: HashSet<u32> = HashSet::new();
-    dfs(&Microwave::new(), buttons, &mut seen);
+    dfs(&Microwave::new(), buttons, max_depth, 1, &mut seen);
     seen.iter().sum()
 }
 
-// iterate over all buttons, recursing unless the state has been seen (insert returns false) or the
-// button doesn't do anything (press_button returns None)
-fn dfs(microwave: &Microwave, buttons: &[Button], seen: &mut HashSet<u32>) {
+// iterate over all buttons, recursing until:
+// - the state/display has been seen (insert returns false)
+// - the button doesn't do anything (press_button returns None)
+// - the optional max depth is exceeded
+fn dfs(
+    microwave: &Microwave,
+    buttons: &[Button],
+    max_depth: Option<usize>,
+    depth: usize,
+    seen: &mut HashSet<u32>,
+) {
     for b in buttons {
-        if let Some(new_microwave) = microwave.press_button2(b) {
-            if seen.insert(new_microwave.display) {
-                dfs(&new_microwave, buttons, seen);
-            }
+        if let Some(new_microwave) = microwave.press_button(b)
+            && seen.insert(new_microwave.display)
+            && max_depth.is_none_or(|md| depth < md)
+        {
+            dfs(&new_microwave, buttons, max_depth, depth + 1, seen);
         }
     }
 }
@@ -83,21 +80,9 @@ impl Microwave {
         Self { display: 0 }
     }
 
-    fn press(&mut self, buttons: &[&Button]) -> u32 {
-        self.display = 0;
-        for button in buttons {
-            self.press_button(button);
-        }
-        self.display
-    }
-
-    fn press_button(&mut self, button: &Button) {
-        self.display = self.compute(button)
-    }
-
-    // returns the new microwave state
+    // returns a new microwave state
     // if the button does nothing, return None
-    fn press_button2(&self, button: &Button) -> Option<Microwave> {
+    fn press_button(&self, button: &Button) -> Option<Microwave> {
         let display = self.compute(button);
         if display > 9999 {
             None
